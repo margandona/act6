@@ -1,0 +1,423 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Slide 6 - Identificación de emociones</title>
+
+<style>
+  body {
+    background: #f5f6fa;
+    font-family: system-ui, sans-serif;
+    margin: 0;
+    padding: 2rem;
+    display: flex;
+    justify-content: center;
+  }
+
+  .content-wrapper {
+    max-width: 960px;
+    width: 100%;
+  }
+
+  .card {
+    background: #ffffff;
+    border-radius: 16px;
+    padding: 1.8rem 2rem;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.06);
+    position: relative;
+    overflow: hidden;
+  }
+
+  h2 {
+    margin: 0 0 0.2rem 0;
+  }
+
+  .subtitle {
+    margin: 0;
+    font-size: 0.95rem;
+    color: #666;
+  }
+
+  h3 {
+    margin-top: 1.7rem;
+    margin-bottom: 0.5rem;
+  }
+
+  p {
+    line-height: 1.6;
+  }
+
+  .layout-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1.6fr) minmax(0, 1.2fr);
+    gap: 1.5rem;
+    margin-top: 1.4rem;
+  }
+
+  @media (max-width: 800px) {
+    .layout-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  /* Bloque MoodMeter */
+  .moodmeter-block {
+    background: #f8fafc;
+    border-radius: 14px;
+    padding: 1.2rem 1.3rem;
+    border: 1px solid #e2e8f0;
+  }
+
+  .mood-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.8rem;
+    margin-top: 1rem;
+  }
+
+  .mood-card {
+    border-radius: 12px;
+    padding: 0.9rem;
+    color: #fff;
+    cursor: pointer;
+    transition: transform 0.12s ease, box-shadow 0.12s ease, outline 0.12s ease;
+    font-size: 0.95rem;
+  }
+
+  .mood-card h4 {
+    margin: 0 0 0.25rem;
+    font-size: 0.95rem;
+  }
+
+  .mood-card p {
+    margin: 0;
+    font-size: 0.85rem;
+    line-height: 1.4;
+  }
+
+  .mood-1 {
+    background: linear-gradient(135deg, #ffd89b 0%, #19547b 100%);
+  }
+
+  .mood-2 {
+    background: linear-gradient(135deg, #ff6b6b 0%, #c92a2a 100%);
+  }
+
+  .mood-3 {
+    background: linear-gradient(135deg, #a8edea 0%, #fed6e3 100%);
+    color: #2d3748;
+  }
+
+  .mood-4 {
+    background: linear-gradient(135deg, #4a5568 0%, #2d3748 100%);
+  }
+
+  .mood-card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 18px rgba(0,0,0,0.12);
+  }
+
+  .mood-card.selected {
+    outline: 3px solid #fff;
+    box-shadow: 0 0 0 3px rgba(102,126,234,0.7);
+  }
+
+  .mood-output {
+    margin-top: 1rem;
+    padding: 0.85rem 1rem;
+    border-radius: 12px;
+    background: #f7fafc;
+    border: 1px solid #e2e8f0;
+    font-size: 0.93rem;
+  }
+
+  .mood-output h4 {
+    margin: 0 0 0.25rem;
+  }
+
+  /* Bloque imagen + popup */
+  .side-block {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+  }
+
+  .image-placeholder {
+    border-radius: 14px;
+    padding: 1rem;
+    background: radial-gradient(circle at top, #fce7f3 0%, #e0f2fe 45%, #edf2ff 100%);
+    border: 1px solid rgba(148,163,184,0.4);
+    text-align: center;
+  }
+
+  .image-placeholder h4 {
+    margin: 0 0 0.3rem;
+    font-size: 0.95rem;
+  }
+
+  .image-placeholder p {
+    margin: 0;
+    font-size: 0.85rem;
+    color: #475569;
+  }
+
+  .btn-popup {
+    border: none;
+    border-radius: 999px;
+    padding: 0.7rem 1.3rem;
+    font-size: 0.95rem;
+    cursor: pointer;
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    color: #fff;
+    font-weight: 600;
+    align-self: center;
+    margin-top: 0.4rem;
+  }
+
+  .btn-popup:hover {
+    opacity: 0.95;
+  }
+
+  /* Popup informativo */
+  .popup-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(15,23,42,0.45);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    z-index: 50;
+  }
+
+  .popup-content {
+    background: #0f172a;
+    color: #e5e7eb;
+    border-radius: 18px;
+    padding: 1.6rem 1.8rem;
+    max-width: 460px;
+    width: 90%;
+    box-shadow: 0 20px 40px rgba(0,0,0,0.5);
+    text-align: center;
+    position: relative;
+  }
+
+  .popup-content h3 {
+    margin-top: 0;
+    margin-bottom: 0.7rem;
+    color: #e0e7ff;
+  }
+
+  .popup-content p {
+    margin: 0.3rem 0;
+    font-size: 0.95rem;
+  }
+
+  .popup-close {
+    position: absolute;
+    top: 0.7rem;
+    right: 0.9rem;
+    background: transparent;
+    border: none;
+    color: #e5e7eb;
+    font-size: 1.3rem;
+    cursor: pointer;
+  }
+
+  .popup-note {
+    margin-top: 0.8rem;
+    font-size: 0.8rem;
+    color: #a5b4fc;
+  }
+
+  /* Texto pedagógico principal */
+  .pedagogical-block {
+    margin-top: 1.5rem;
+    padding-top: 1rem;
+    border-top: 1px solid #e2e8f0;
+    font-size: 0.96rem;
+    color: #4a5568;
+  }
+
+  .pedagogical-block strong {
+    color: #2d3748;
+  }
+
+  @media (max-width: 600px) {
+    body {
+      padding: 1.2rem;
+    }
+    .card {
+      padding: 1.4rem 1rem;
+    }
+  }
+</style>
+</head>
+
+<body>
+
+<div class="content-wrapper">
+  <section class="card">
+    <h2>¿Qué estoy sintiendo?</h2>
+    <p class="subtitle">Identificación de emociones en el día a día</p>
+
+    <div class="layout-grid">
+
+      <!-- Bloque MoodMeter -->
+      <div class="moodmeter-block">
+        <h3>Selector de emociones tipo MoodMeter</h3>
+        <p style="font-size:0.9rem;color:#4b5563;">
+          Elige el cuadrante que más se parezca a cómo te sientes ahora.  
+          Combinamos dos dimensiones: <strong>valencia</strong> (agradable / desagradable)
+          y <strong>energía</strong> (alta / baja).
+        </p>
+
+        <div class="mood-grid">
+          <div class="mood-card mood-1" data-id="alta-agradable">
+            <h4>Alta energía + Agradable</h4>
+            <p>Entusiasmo, alegría, motivación.</p>
+          </div>
+          <div class="mood-card mood-2" data-id="alta-desagradable">
+            <h4>Alta energía + Desagradable</h4>
+            <p>Ira, ansiedad, nerviosismo.</p>
+          </div>
+          <div class="mood-card mood-3" data-id="baja-agradable">
+            <h4>Baja energía + Agradable</h4>
+            <p>Calma, paz, serenidad.</p>
+          </div>
+          <div class="mood-card mood-4" data-id="baja-desagradable">
+            <h4>Baja energía + Desagradable</h4>
+            <p>Tristeza, cansancio, apatía.</p>
+          </div>
+        </div>
+
+        <div class="mood-output" id="mood-output">
+          <h4>Haz clic en un cuadrante para explorar tu estado.</h4>
+          <p>
+            Este ejercicio no busca juzgar lo que sientes, sino <strong>darle nombre</strong>
+            y abrir un espacio para elegir cómo quieres actuar a partir de ahí.
+          </p>
+        </div>
+      </div>
+
+      <!-- Bloque lateral: imagen + popup -->
+      <div class="side-block">
+        <div class="image-placeholder">
+          <h4>🌀 Rueda de emociones / gradiente emocional</h4>
+          <p>
+            Sugerencia visual para el slide en Genially:  
+            una rueda de emociones o un gradiente que vaya de baja a alta energía
+            y de agradable a desagradable.
+          </p>
+        </div>
+
+        <button class="btn-popup" id="btn-popup">
+          “Lo que sientes tiene un mensaje. Explóralo.”
+        </button>
+      </div>
+    </div>
+
+    <div class="pedagogical-block">
+      <p>
+        <strong>La alfabetización emocional</strong> consiste en nombrar y observar la emoción sin juzgarla.
+        Al hacerlo, cambiamos el <strong>dominio de acción</strong>, como explicaría Humberto Maturana:
+        dejamos de actuar en piloto automático y comenzamos a elegir respuestas más coherentes
+        con la convivencia que queremos construir.
+      </p>
+      <p>
+        Identificar lo que sentimos no es solo “poner una etiqueta”, sino reconocer
+        qué posibilidades se abren o se cierran en nuestro cuerpo, en nuestro lenguaje
+        y en nuestras relaciones cuando una emoción está presente.
+      </p>
+    </div>
+  </section>
+</div>
+
+<!-- Popup informativo -->
+<div class="popup-overlay" id="popup-overlay">
+  <div class="popup-content">
+    <button class="popup-close" id="popup-close" aria-label="Cerrar">&times;</button>
+    <h3>Lo que sientes tiene un mensaje</h3>
+    <p>
+      En lugar de pelear con la emoción, te invitamos a <strong>observarla</strong>:
+      ¿qué te está mostrando sobre tus límites, tus necesidades o tus expectativas?
+    </p>
+    <p>
+      Desde una mirada biológica del emocionar, cada emoción configura un espacio de acciones
+      posibles. Al reconocerla, puedes decidir si quieres sostener ese espacio o transformarlo.
+    </p>
+    <p class="popup-note">
+      Tip: la próxima vez que identifiques tu emoción, pregúntate  
+      “¿Desde qué emoción quiero tener la próxima conversación importante?”.
+    </p>
+  </div>
+</div>
+
+<script>
+  // --- MoodMeter interactivo ---
+  const moodCards = document.querySelectorAll('.mood-card');
+  const moodOutput = document.getElementById('mood-output');
+
+  const moodMessages = {
+    'alta-agradable': {
+      title: '😊 Alta energía + Agradable',
+      text: 'Probablemente te sientes entusiasta, con ganas de hacer cosas o de compartir con otros.',
+      tip: 'Aprovecha esta energía para avanzar en algo que te importe o apoyar a alguien de tu equipo.'
+    },
+    'alta-desagradable': {
+      title: '⚡ Alta energía + Desagradable',
+      text: 'Tu sistema está activado: puede haber tensión, enojo o ansiedad. Es una señal a la que conviene poner atención.',
+      tip: 'Antes de reaccionar, haz una pausa: respira profundo y, si puedes, retrasa decisiones importantes unos minutos.'
+    },
+    'baja-agradable': {
+      title: '🌿 Baja energía + Agradable',
+      text: 'Tu estado se siente más tranquilo o sereno. Es un buen momento para escuchar, ordenar ideas o planificar.',
+      tip: 'Usa esta calma para organizar tu día, priorizar tareas o tener una conversación significativa.'
+    },
+    'baja-desagradable': {
+      title: '🌧️ Baja energía + Desagradable',
+      text: 'Puede haber cansancio, desánimo o tristeza. No es “malo”: es información de que necesitas cuidado o pausa.',
+      tip: 'Considera microcuidados: levantarte, estirarte, tomar agua o compartir cómo te sientes con alguien de confianza.'
+    }
+  };
+
+  moodCards.forEach(card => {
+    card.addEventListener('click', () => {
+      moodCards.forEach(c => c.classList.remove('selected'));
+      card.classList.add('selected');
+
+      const id = card.getAttribute('data-id');
+      const info = moodMessages[id];
+
+      if (info) {
+        moodOutput.innerHTML = `
+          <h4>${info.title}</h4>
+          <p>${info.text}</p>
+          <p><strong>${info.tip}</strong></p>
+        `;
+      }
+    });
+  });
+
+  // --- Popup informativo ---
+  const popupOverlay = document.getElementById('popup-overlay');
+  const btnPopup = document.getElementById('btn-popup');
+  const btnClose = document.getElementById('popup-close');
+
+  btnPopup.addEventListener('click', () => {
+    popupOverlay.style.display = 'flex';
+  });
+
+  btnClose.addEventListener('click', () => {
+    popupOverlay.style.display = 'none';
+  });
+
+  popupOverlay.addEventListener('click', (e) => {
+    if (e.target === popupOverlay) {
+      popupOverlay.style.display = 'none';
+    }
+  });
+</script>
+
+</body>
+</html>
